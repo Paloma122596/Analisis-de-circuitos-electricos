@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Análisis de Circuitos Eléctricos: Voltaje, Corriente y Energía</title>
+<style>
+:root{--bg:#191b1e;--panel:#202326;--panel2:#292c30;--line:#41464d;--txt:#eef5ff;--muted:#9eb0c8;--accent:#35b8ff;--accent2:#7c6cff;--ok:#39d98a;--theme:#35b8ff;--theme-soft:#123b55;--theme-border:#35b8ff}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--txt);
+ font-family:Inter,Segoe UI,Arial,sans-serif;
+ background:
+   radial-gradient(circle at 18% 22%,rgba(255,255,255,.035) 0 1px,transparent 1.5px),
+   radial-gradient(circle at 82% 70%,rgba(255,255,255,.025) 0 1px,transparent 1.5px),
+   linear-gradient(135deg,#202326 0%,#17191c 38%,#101113 72%,#08090a 100%);
+ background-size:170px 170px,230px 230px,100% 100%;
+ position:relative;
+ overflow-x:hidden;
+}
+body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:.16;
+ background-image:
+   linear-gradient(90deg,transparent 0 24px,rgba(190,198,205,.12) 24px 25px,transparent 25px 100px),
+   linear-gradient(0deg,transparent 0 24px,rgba(190,198,205,.08) 24px 25px,transparent 25px 100px);
+ background-size:100px 100px;
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 85%,transparent 100%);
+}
+body::after{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:.09;
+ background:
+   linear-gradient(90deg,transparent 0 7%,rgba(210,215,220,.7) 7% 7.15%,transparent 7.15% 18%,rgba(210,215,220,.45) 18% 18.12%,transparent 18.12% 100%),
+   linear-gradient(0deg,transparent 0 16%,rgba(210,215,220,.6) 16% 16.12%,transparent 16.12% 42%,rgba(210,215,220,.45) 42% 42.12%,transparent 42.12% 100%);
+ background-size:420px 280px,560px 360px;
+ mask-image:radial-gradient(ellipse at center,#000 0%,#000 65%,transparent 100%);
+}
+.app{max-width:1250px;margin:auto;padding:28px}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(43,46,49,.97),rgba(20,21,23,.98));box-shadow:0 18px 50px #0005}
+h1{margin:0 0 8px;font-size:clamp(25px,4vw,42px)} .hero p{margin:0;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:15px;border-radius:14px;cursor:pointer;font-weight:700;text-align:left}
+.tab.active{background:linear-gradient(135deg,var(--theme-soft),#111b32);color:#fff;border-color:var(--theme-border);box-shadow:0 0 0 1px var(--theme-border)44,0 8px 24px #0004}
+.tab small{display:block;font-weight:400;margin-top:5px;color:inherit}.tab.theme-0{--theme:#35b8ff;--theme-soft:#10435f;--theme-border:#35b8ff}.tab.theme-1{--theme:#a875ff;--theme-soft:#40206b;--theme-border:#a875ff}.tab.theme-2{--theme:#39d98a;--theme-soft:#145239;--theme-border:#39d98a}.tab.theme-3{--theme:#ffb43b;--theme-soft:#684516;--theme-border:#ffb43b}
+.content{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h2{margin-top:0;font-size:21px}.tag{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--theme-soft);color:var(--theme);border:1px solid var(--theme-border)55;font-size:12px;font-weight:800}
+.question{font-size:19px;line-height:1.5}.answer{background:#0a1626;border:1px solid #29415e;border-radius:14px;padding:18px;line-height:1.6}
+.formula{margin:12px 0;padding:13px;border-left:3px solid var(--theme);background:var(--theme-soft);border-radius:8px;font-family:Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.input{background:#091524;border:1px solid var(--line);color:white;padding:11px;border-radius:9px;width:100%}.input:focus{outline:none;border-color:var(--theme);box-shadow:0 0 0 2px var(--theme)22}
+button.calc{margin-top:12px;border:0;border-radius:10px;padding:11px 16px;background:var(--theme);color:#06111a;font-weight:800;cursor:pointer;box-shadow:0 6px 18px var(--theme)33}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.kpi{background:var(--panel2);padding:14px;border-radius:12px}.kpi b{display:block;font-size:20px;color:#fff}.kpi span{font-size:12px;color:var(--muted)}
+.note{margin-top:16px;color:var(--muted);font-size:13px}.footer{margin-top:18px;color:#778aa3;font-size:12px;text-align:center}
+@media(max-width:850px){.tabs{grid-template-columns:1fr 1fr}.content{grid-template-columns:1fr}}
+@media(max-width:520px){.app{padding:14px}.tabs{grid-template-columns:1fr}.grid,.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+<span class="tag">CIRCUITOS ELÉCTRICOS I · MODO OFFLINE</span>
+<h1>Análisis de Circuitos Eléctricos: Voltaje, Corriente y Energía</h1>
+<p>Aplicación educativa interactiva para estudiar conceptos, fórmulas, preguntas y respuestas.</p>
+<p>Autor: Leidy Yohana Flores Rodriguez</p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<main class="content">
+<section class="card">
+<h2 id="topic"></h2><div id="questions"></div>
+<div class="note">Selecciona una pregunta para consultar su respuesta. Los ejemplos se basan principalmente en el material académico proporcionado.</div>
+</section>
+<section class="card">
+<h2>Respuesta / análisis</h2><div id="answer" class="answer">Selecciona una pregunta.</div>
+<div id="calculator"></div>
+</section>
+</main>
+<section class="card ask-card" style="margin-top:18px">
+<h2>💬 Pregunta al asistente</h2>
+<p style="color:var(--muted);margin-top:-6px">Escribe una pregunta sobre los temas de la aplicación y obtén una respuesta.</p>
+<textarea id="userQuestion" class="input" rows="4" style="resize:vertical" placeholder="Ejemplo: ¿Qué es el divisor de voltaje?"></textarea>
+<button class="calc" onclick="answerUserQuestion()">Obtener respuesta</button>
+<div id="userAnswer" class="answer" style="margin-top:12px">La respuesta aparecerá aquí.</div>
+</section>
+<div class="footer">Archivo único HTML · CSS + JavaScript integrado · No requiere internet</div>
+</div>
+
+<script>
+const data=[
+{title:"Divisores",sub:"Voltaje y corriente",questions:[
+["¿Qué es un divisor de voltaje?","Es una configuración de resistencias que permite obtener una fracción del voltaje de una fuente. En el material se muestra, por ejemplo, cómo una fuente de 12 V puede dividirse en 8 V y 4 V entre dos resistencias. El divisor también se emplea para acondicionar señales de PLC, microcontroladores e IoT."],
+["¿Para qué sirve en una aplicación real?","Puede reducir una tensión a un nivel seguro y medible. El material presenta como ejemplo el monitoreo de baterías de 24 V o 48 V mediante sistemas electrónicos de supervisión."],
+["¿Qué es un divisor de corriente?","Es una configuración en paralelo en la que la corriente total se reparte entre ramas según las resistencias de cada rama. Una rama de menor resistencia recibe una mayor fracción de la corriente total."],
+["Ejemplo calculable","Para dos resistencias en serie, Vout = Vin·R2/(R1+R2). Prueba valores en la calculadora interactiva de esta pestaña."],
+["Divisor de voltaje (serie)","Los divisores de voltaje se aplican exclusivamente a circuitos en serie. Aprovechan la caída de voltaje entre componentes conectados en serie para producir un voltaje que es una fracción fija del voltaje de la fuente. El valor del voltaje en cada resistencia es diferente cuando las resistencias tienen valores diferentes, siendo mayor el voltaje en la resistencia de mayor valor."],
+["Fórmula principal del divisor de voltaje","Vout = Vin·R2/(R1+R2). Esta fórmula permite calcular directamente el voltaje en cualquiera de las resistencias de un circuito en serie. Ejemplo del material: Vin = 12 V, R1 = 54 kΩ y R2 = 37 kΩ; Vout = 12 V·37/(54+37) ≈ 4.88 V."],
+["Divisor de corriente","En resistencias conectadas en paralelo, la corriente total se distribuye entre las ramas de acuerdo con el valor de las resistencias. Las corrientes son inversamente proporcionales a las resistencias y las ramas comparten dos nodos en común. Fórmulas: I1 = Itotal·R2/(R1+R2) e I2 = Itotal·R1/(R1+R2). Ejemplo del material: Itotal = 10 mA, R1 = 15 Ω y R2 = 45 Ω; I1 = 7.5 mA e I2 = 2.5 mA."],
+["Aplicaciones reales","Divisor de voltaje: señales analógicas, medición de luz o temperatura mediante LDR o termistores y potenciómetros para controlar el volumen de equipos de audio. Divisor de corriente: distribución de corrientes en arreglos de LEDs o elementos calefactores y control de corrientes de base o colector en amplificadores."],
+["Diferencias entre divisor de voltaje y divisor de corriente","Divisor de voltaje: conexión en serie, divide voltaje y permite reducir tensión; el voltaje mayor cae en la resistencia más grande. Divisor de corriente: conexión en paralelo, divide la corriente total y permite distribuir corriente; la corriente mayor fluye por la resistencia más pequeña. Los elementos principales son resistencias en serie y resistencias en paralelo, respectivamente."],
+["Conclusión y aporte de Leidy Flores","Los divisores de voltaje y corriente son conceptos básicos y fundamentales para el análisis y diseño de circuitos electrónicos. El divisor de voltaje (serie) permite repartir el voltaje de la fuente entre cada resistencia y obtener diferentes niveles de tensión. El divisor de corriente, con resistencias en paralelo, permite distribuir la corriente total entre las diferentes ramas. Estos principios pueden utilizarse en sistemas de control, automatización, instrumentación industrial y dispositivos electrónicos. Un aspecto importante aprendido durante la práctica es calcular correctamente el valor de salida según la relación entre las resistencias y considerar el efecto de carga, ya que al conectar otro circuito de salida pueden variar los valores de voltaje y corriente obtenidos inicialmente."]]},
+{title:"Superposición",sub:"Superposición y transformación",questions:[
+["¿Qué establece el principio de superposición?","En redes lineales con varias fuentes, la respuesta puede analizarse considerando la contribución de cada fuente por separado y luego superponiendo los efectos. El documento destaca su utilidad para diagnóstico y análisis de redes lineales."],
+["¿Cómo se aplica?","Se deja activa una fuente mientras las demás se desactivan según el modelo correspondiente; después se calculan las contribuciones y se combinan algebraicamente."],
+["¿Dónde puede utilizarse?","El material lo relaciona con redes de sensores y actuadores IoT, Gemelos Digitales y redes eléctricas inteligentes con múltiples fuentes."],
+["¿Qué limitación importante tiene?","El documento señala que la superposición no es aplicable directamente a sistemas no lineales."]]},
+{title:"Thévenin / Norton",sub:"Simplificación de circuitos",questions:[
+["¿Qué hace Thévenin?","Permite reemplazar una red por una fuente equivalente de voltaje en serie con una resistencia, facilitando el análisis cuando se conecta una carga."],
+["¿Qué utilidad tiene en automatización?","Puede simplificar redes que alimentan entradas de PLC, sensores y controladores, ayudando a determinar si una caída de tensión aparece por la resistencia interna o por la carga."],
+["¿Qué relación tiene con Norton?","Thévenin representa la red mediante una fuente de tensión y resistencia en serie; Norton utiliza una fuente de corriente y una resistencia en paralelo. Ambos modelos permiten simplificar una red vista desde sus terminales."],
+["Ejemplo de análisis","Una red de alimentación puede reducirse a Vth y Rth para calcular la tensión real sobre una carga."]]},
+{title:"Energía",sub:"Capacitores e inductancia",questions:[
+["¿Cómo almacena energía un capacitor?","Un capacitor almacena carga y energía en un campo eléctrico. La guía define C = Q/V y presenta la energía almacenada como W = ½CV²."],
+["¿Qué ocurre durante la carga y descarga?","En un circuito RC, durante la carga vC(t)=Vs(1−e^(−t/τ)); durante la descarga vC(t)=V0e^(−t/τ), con τ=RC. A 1τ la carga alcanza 63,2 % y la descarga queda en 36,8 %."],
+["¿Qué significa 'energía en pausa, voltaje en movimiento'?","Es una forma didáctica de expresar que el capacitor almacena energía mientras su voltaje cambia durante el transitorio."],
+["¿Qué es la inductancia en acción?","La inductancia representa el comportamiento de elementos que almacenan energía asociada a un campo magnético y se oponen a cambios rápidos de corriente. Este tema no está desarrollado de forma específica en los cuatro documentos suministrados."]]}
+];
+
+let current=0;
+const tabs=document.getElementById("tabs"), topic=document.getElementById("topic"), questions=document.getElementById("questions"), answer=document.getElementById("answer"), calculator=document.getElementById("calculator");
+data.forEach((x,i)=>{let b=document.createElement("button");b.className="tab theme-"+i;b.innerHTML=x.title+"<small>"+x.sub+"</small>";b.onclick=()=>selectTab(i);tabs.appendChild(b)});
+function selectTab(i){current=i;const themes=[["#35b8ff","#10435f","#35b8ff"],["#a875ff","#40206b","#a875ff"],["#39d98a","#145239","#39d98a"],["#ffb43b","#684516","#ffb43b"]];document.documentElement.style.setProperty("--theme",themes[i][0]);document.documentElement.style.setProperty("--theme-soft",themes[i][1]);document.documentElement.style.setProperty("--theme-border",themes[i][2]);document.querySelectorAll(".tab").forEach((b,j)=>b.classList.toggle("active",j===i));topic.textContent=data[i].title+" — "+data[i].sub;questions.innerHTML="";data[i].questions.forEach((q,j)=>{let b=document.createElement("button");b.className="tab";b.style.width="100%";b.style.marginBottom="9px";b.innerHTML=(j+1)+". "+q[0];b.onclick=()=>showAnswer(j);questions.appendChild(b)});showAnswer(0);buildCalc(i)}
+function showAnswer(j){let t=data[current].questions[j];answer.innerHTML="<div class='question'><b>"+t[0]+"</b></div><p>"+t[1]+"</p>";if(current===0&&j===3)answer.innerHTML+="<div class='formula'>Vout = Vin × R2 / (R1 + R2)</div>"}
+function buildCalc(i){
+calculator.innerHTML="";
+if(i===0){calculator.innerHTML=`<h3>Calculadora de divisor de voltaje</h3><div class="grid"><input class="input" id="vin" type="number" value="12" placeholder="Vin (V)"><input class="input" id="r1" type="number" value="100" placeholder="R1 (Ω)"><input class="input" id="r2" type="number" value="50" placeholder="R2 (Ω)"></div><button class="calc" onclick="calcV()">Calcular Vout</button><div class="kpis"><div class="kpi"><span>Vout</span><b id="vout">—</b></div><div class="kpi"><span>Corriente</span><b id="iv">—</b></div><div class="kpi"><span>Potencia total</span><b id="pv">—</b></div></div>`}
+if(i===1){calculator.innerHTML=`<h3>Superposición: suma de contribuciones</h3><div class="grid"><input class="input" id="s1" type="number" value="4" placeholder="Fuente 1"><input class="input" id="s2" type="number" value="2" placeholder="Fuente 2"></div><button class="calc" onclick="calcS()">Sumar contribuciones</button><div class="kpi" style="margin-top:12px"><span>Respuesta total</span><b id="st">—</b></div>`}
+if(i===2){calculator.innerHTML=`<h3>Modelo Thévenin con carga</h3><div class="grid"><input class="input" id="vth" type="number" value="12" placeholder="Vth (V)"><input class="input" id="rth" type="number" value="100" placeholder="Rth (Ω)"><input class="input" id="rl" type="number" value="200" placeholder="RL (Ω)"></div><button class="calc" onclick="calcT()">Analizar carga</button><div class="kpis"><div class="kpi"><span>VL</span><b id="vl">—</b></div><div class="kpi"><span>IL</span><b id="il">—</b></div><div class="kpi"><span>PL</span><b id="pl">—</b></div></div>`}
+if(i===3){calculator.innerHTML=`<h3>Energía almacenada en capacitor</h3><div class="grid"><input class="input" id="cap" type="number" value="47" placeholder="C (µF)"><input class="input" id="vc" type="number" value="9" placeholder="V (V)"><input class="input" id="res" type="number" value="100" placeholder="R (kΩ)"></div><button class="calc" onclick="calcC()">Calcular energía y τ</button><div class="kpis"><div class="kpi"><span>Energía</span><b id="en">—</b></div><div class="kpi"><span>τ</span><b id="tau">—</b></div><div class="kpi"><span>5τ</span><b id="five">—</b></div></div>`+"<div style=\"margin-top:18px\">\n<h3>Informe de laboratorio: carga y descarga de condensadores (circuitos RC)</h3>\n<p><b>Resumen de datos experimentales:</b> Fuente/batería de 9 V nominales, multímetro de voltaje DC y cronómetro.</p>\n<table style=\"width:100%;border-collapse:collapse;margin:12px 0\">\n<tr><th style=\"border:1px solid var(--line);padding:8px\">Condensador</th><th style=\"border:1px solid var(--line);padding:8px\">Proceso</th><th style=\"border:1px solid var(--line);padding:8px\">Voltaje</th><th style=\"border:1px solid var(--line);padding:8px\">Tiempo</th></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">10 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Carga</td><td style=\"border:1px solid var(--line);padding:8px\">9.20 V</td><td style=\"border:1px solid var(--line);padding:8px\">3.54 s</td></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">10 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Descarga</td><td style=\"border:1px solid var(--line);padding:8px\">1.64 V</td><td style=\"border:1px solid var(--line);padding:8px\">20.58 s</td></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">47 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Carga</td><td style=\"border:1px solid var(--line);padding:8px\">8.38 V</td><td style=\"border:1px solid var(--line);padding:8px\">33.98 s</td></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">47 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Descarga</td><td style=\"border:1px solid var(--line);padding:8px\">2.00 V</td><td style=\"border:1px solid var(--line);padding:8px\">24.84 s</td></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">100 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Carga</td><td style=\"border:1px solid var(--line);padding:8px\">9.08 V</td><td style=\"border:1px solid var(--line);padding:8px\">23.88 s</td></tr>\n<tr><td style=\"border:1px solid var(--line);padding:8px\">100 µF</td><td style=\"border:1px solid var(--line);padding:8px\">Descarga</td><td style=\"border:1px solid var(--line);padding:8px\">2.29 V</td><td style=\"border:1px solid var(--line);padding:8px\">31.23 s</td></tr>\n</table>\n<h3>Fundamento teórico: constante de tiempo τ</h3>\n<p>La constante de tiempo τ (tau) en un circuito RC define la velocidad con la que un condensador se carga o se descarga a través de una resistencia R.</p>\n<div class=\"formula\">τ = R × C</div>\n<p><b>Carga:</b> El condensador alcanza aproximadamente el 63.2% del voltaje total en 1τ, y aproximadamente 99.3% al cabo de 5τ.</p>\n<p><b>Descarga:</b> V(t) = V₀ · e^(-t / τ). En 1τ, disminuye hasta el 36.8% del voltaje inicial.</p>\n<h3>Análisis de los resultados</h3>\n<p>Al incrementar la capacitancia (10 µF → 47 µF → 100 µF), aumenta la cantidad de carga eléctrica que el componente debe almacenar o liberar. Por lo tanto, a mayor capacitancia, mayor es la constante de tiempo τ y mayores son los tiempos transitorios.</p>\n<p>En las lecturas de descarga se obtuvieron 1.64 V a los 20.58 s para 10 µF; 2.00 V a los 24.84 s para 47 µF; y 2.29 V a los 31.23 s para 100 µF.</p>\n<h3>Conclusiones</h3>\n<p>Se confirmó experimentalmente que la tasa de carga y descarga depende de τ = R · C. A mayor capacitancia, el circuito requiere más tiempo para completar las fases transitorias. Durante la descarga, el multímetro actúa como una carga/resistencia de alta impedancia en paralelo, determinando la velocidad real de descarga registrada.</p>\n</div>"}}
+const glossary=[
+["amperio","Unidad que mide la corriente eléctrica, es decir, la cantidad de electrones que circulan por un conductor en un segundo."],
+["batería","Dispositivo que almacena energía química y la convierte en energía eléctrica. Ejemplos: pilas AA, batería de coche o celdas de litio de 3.7 V."],
+["cable","Conductor recubierto con aislamiento que permite transportar electricidad entre dos puntos. Los colores identifican fases, tierra y neutro."],
+["condensador","Componente que acumula y libera energía en forma de carga eléctrica. Se usa en filtros de fuentes de alimentación y en circuitos de audio."],
+["corriente eléctrica","Movimiento de electrones a través de un material conductor. Puede ser continua (DC) o alterna (AC)."],
+["diodo","Componente semiconductor que solo permite el paso de corriente en una dirección."],
+["electrodo","Parte metálica de un componente que sirve como punto de conexión con un circuito. Ejemplo: ánodo y cátodo en un LED."],
+["electrones","Partículas subatómicas con carga negativa que se mueven por un conductor cuando hay voltaje."],
+["fusible","Elemento de seguridad que se funde al pasar demasiada corriente, interrumpiendo el circuito y evitando daños o incendios."],
+["generador","Dispositivo que convierte energía mecánica en energía eléctrica, como una dinamo o un alternador."],
+["hertz","Unidad de frecuencia. En electricidad, se refiere a cuántas veces por segundo se repite una señal alterna. En Europa la red eléctrica opera a 50 Hz, en América a 60 Hz."],
+["inductor","Componente pasivo que almacena energía en un campo magnético cuando circula corriente por él."],
+["interruptor","Dispositivo mecánico que abre o cierra el paso de corriente en un circuito. Ejemplo: los apagadores de luz en casa."],
+["led","Diodo especial que emite luz cuando circula corriente. Existen LEDs de varios colores y de alta potencia."],
+["microcontrolador","Pequeño chip programable que integra CPU, memoria y periféricos. Ejemplo: el ATmega328 de Arduino."],
+["ohmio","Unidad de medida de la resistencia eléctrica. Cuanto más ohmios, más difícil es que circule corriente."],
+["osciloscopio","Instrumento de medición que permite visualizar señales eléctricas en función del tiempo. Es esencial en laboratorios de electrónica."],
+["pcb","Placa de Circuito Impreso: superficie donde se montan los componentes electrónicos y se conectan entre sí mediante pistas de cobre."],
+["potenciómetro","Resistencia variable que se ajusta manualmente. Se usa en controles de volumen, brillo o regulación de motores."],
+["protoboard","Placa perforada con conexiones internas que permite realizar montajes sin soldar."],
+["resistencia","Componente que limita el paso de corriente. Se identifica con un código de colores."],
+["relé","Interruptor controlado eléctricamente. Permite activar dispositivos de alto voltaje usando una señal de bajo voltaje."],
+["sensor","Dispositivo que detecta cambios en el entorno físico (temperatura, luz, movimiento, humedad) y los convierte en señales eléctricas."],
+["soldadura","Proceso de unir componentes a una PCB usando estaño fundido. Existen técnicas manuales y automáticas (reflow, wave soldering)."],
+["tensión","Es la “fuerza” que empuja a los electrones a moverse en un circuito. Cuanto mayor el voltaje, mayor energía disponible."],
+["voltaje","Es la “fuerza” que empuja a los electrones a moverse en un circuito. Cuanto mayor el voltaje, mayor energía disponible."],
+["tierra","Punto de referencia en un circuito eléctrico. También se conecta a la tierra física para evitar descargas peligrosas."],
+["gnd","Punto de referencia en un circuito eléctrico. También se conecta a la tierra física para evitar descargas peligrosas."],
+["transformador","Dispositivo que aumenta o reduce el voltaje en corriente alterna mediante bobinas. Ejemplo: adaptadores de cargadores."],
+["transistor","Interruptor electrónico que puede amplificar señales. Es la base de la electrónica moderna y los microprocesadores."],
+["voltímetro","Instrumento de medición usado para comprobar el voltaje en un circuito. Hoy en día suele venir integrado en los multímetros digitales."],
+["watt","Unidad de potencia eléctrica. Se calcula multiplicando voltaje (V) por corriente (A). Ejemplo: una bombilla de 60 W consume más que una de 10 W."],
+["zener","Tipo de diodo diseñado para trabajar en sentido inverso y mantener un voltaje constante. Muy usado en reguladores de tensión."]
+];
+
+function answerUserQuestion(){
+ const q=document.getElementById("userQuestion").value.trim().toLowerCase();
+ const out=document.getElementById("userAnswer");
+ if(!q){out.textContent="Escribe una pregunta para obtener una respuesta.";return;}
+
+ const normalized=q.replace(/[¿?¡!.,;:]/g," ").replace(/\s+/g," ").trim();
+
+ // First search the saved electronics A-Z glossary.
+ let bestGlossary=null, bestScore=0;
+ glossary.forEach(([term,definition])=>{
+   const score=(normalized.includes(term)?5:0)+term.split(" ").filter(w=>normalized.includes(w)).length;
+   if(score>bestScore){bestScore=score;bestGlossary={term,definition};}
+ });
+ if(bestGlossary && bestScore>0){
+   out.innerHTML="<b>"+bestGlossary.term.charAt(0).toUpperCase()+bestGlossary.term.slice(1)+"</b><p style='margin-bottom:0'>"+bestGlossary.definition+"</p>";
+   return;
+ }
+
+ // Then use the original educational content of the application.
+ const matches=[];
+ data.forEach(section=>section.questions.forEach(item=>{
+   const words=normalized.split(/\s+/).filter(w=>w.length>3);
+   const score=words.reduce((s,w)=>s+(item[0].toLowerCase().includes(w)||item[1].toLowerCase().includes(w)?1:0),0);
+   if(score>0)matches.push({score,title:item[0],text:item[1],section:section.title});
+ }));
+ matches.sort((a,b)=>b.score-a.score);
+ if(matches.length){
+   const best=matches[0];
+   out.innerHTML="<b>"+best.section+"</b><p style='margin-bottom:0'>"+best.text+"</p>";
+ }else{
+   out.innerHTML="No encuentro una respuesta específica en el contenido disponible. Puedes preguntar por conceptos del glosario A–Z como <b>resistencia</b>, <b>corriente</b>, <b>voltaje</b>, <b>capacitor</b>, <b>diodo</b>, <b>transistor</b>, <b>inductor</b> u otros temas de la aplicación.";
+ }
+}
+function n(id){return parseFloat(document.getElementById(id).value)||0}
+function calcV(){let v=n("vin"),r1=n("r1"),r2=n("r2"),i=v/(r1+r2),o=i*r2;document.getElementById("vout").textContent=o.toFixed(3)+" V";document.getElementById("iv").textContent=i.toFixed(4)+" A";document.getElementById("pv").textContent=(v*i).toFixed(3)+" W"}
+function calcS(){document.getElementById("st").textContent=(n("s1")+n("s2")).toFixed(3)}
+function calcT(){let v=n("vth"),r=n("rth"),l=n("rl"),i=v/(r+l),vl=i*l;document.getElementById("vl").textContent=vl.toFixed(3)+" V";document.getElementById("il").textContent=i.toFixed(4)+" A";document.getElementById("pl").textContent=(vl*i).toFixed(3)+" W"}
+function calcC(){let c=n("cap")*1e-6,v=n("vc"),r=n("res")*1000,t=r*c;document.getElementById("en").textContent=(.5*c*v*v).toFixed(6)+" J";document.getElementById("tau").textContent=t.toFixed(3)+" s";document.getElementById("five").textContent=(5*t).toFixed(3)+" s"}
+selectTab(0);
+</script>
+</body>
+</html>
